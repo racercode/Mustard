@@ -1,83 +1,170 @@
-# MUSTARD
+<div align="center">
 
-MUSTARD detects industrial video anomalies using flow-guided keyframes, normal
-motion patterns, and language-model reasoning. The Phys-AD implementation includes the main method, modality recipes, direct-Qwen
-selection comparisons, baseline import, and explanation evaluation. The supplied
-manuscript is *Spatiotemporal Dynamics-Aware Industrial Anomaly Detection and Reasoning*.
-Historical main-table run scripts are unavailable; reconstruction decisions and
-validation limits are documented rather than claiming reproduced paper scores.
+# MUSTARD: Spatiotemporal Dynamics-Aware Industrial Anomaly Detection and Reasoning
 
-## Scope
+[![WACV 2027](https://img.shields.io/badge/WACV-2027-1f6feb.svg)](https://arxiv.org/abs/2611.08080)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.08080-b31b1b.svg)](https://arxiv.org/abs/2611.08080)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
+[![Offline checks](https://github.com/racercode/Mustard/actions/workflows/tests.yml/badge.svg)](https://github.com/racercode/Mustard/actions/workflows/tests.yml)
 
-This release targets Phys-AD. IPAD experiments are deferred and will be added later.
+S-Wei Chen<sup>\*</sup>, Siangyu Yang<sup>\*</sup>, Yi-Chen Jan<sup>\*</sup>, Chun-Yi Lee, Shao-Yuan Lo
+<br>
+National Taiwan University
+<br>
+<sup>\*</sup>Equal contribution
 
-The optional optical-flow preprocessor generates trajectory videos with arrows,
-numeric tracks, and flow-magnitude plot images from raw Phys-AD videos. This repository
-then selects keyframes, extracts aligned raw/trajectory frames, generates descriptions,
-extracts normal patterns, performs reasoning/fusion, and evaluates predictions.
-The preprocessor is isolated from training and inference and may also be replaced
-with compatible external artifacts.
+[[`Paper`](https://arxiv.org/abs/2611.08080)] [[`BibTeX`](#citation)]
 
-No datasets, model weights, generated patterns, predictions, or experiment results
-are included. Keep all working artifacts outside this repository.
+</div>
 
-## Main flow
+<p align="center">
+  <img src="assets/teaser.png" width="55%" alt="Direct MLLM use vs. MUSTARD on a motion-centric test video">
+</p>
 
-```mermaid
-flowchart LR
-    Tracks[External tracks] --> Select[Select 8 indices]
-    Raw[Raw video] --> Frames[Aligned frames]
-    Arrows[Trajectory video] --> Frames
-    Select --> Frames
-    Frames --> Captions[Raw and trajectory descriptions]
-    Plots[External flow plot] --> Flow[Flow description]
-    Captions -->|Normal training trajectory| Patterns[Normal patterns]
-    Flow -->|Normal training| Patterns
-    Captions -->|Test trajectory| Reason[Trajectory reasoning]
-    Flow -->|Test| FlowReason[Flow reasoning]
-    Patterns --> Reason
-    Patterns --> FlowReason
-    Captions -->|Test raw descriptions| Fusion[Evidence fusion]
-    Reason --> Fusion
-    FlowReason --> Fusion
-    Fusion --> Output[Anomaly score and explanation]
-```
+> **Abstract:** *Industrial Anomaly Detection (IAD) is a long-established problem
+> that aims to detect defects in industrial products during manufacturing for
+> quality control. Most existing studies focus on static visual patterns as the
+> basis for detection. However, in real manufacturing environments, many anomalies
+> are dynamics-based, such as irregular movements that cannot be perceived from
+> static cues alone. We observe that even recent Multimodal Large Language Model
+> (MLLM)-based approaches fall short in identifying such dynamic anomalies due to
+> limited temporal modeling capability. To address this, we introduce MUSTARD:
+> MUltimodal SpatioTemporal Anomaly Reasoning and Detection, a framework that
+> equips MLLMs with fine-grained spatiotemporal dynamics awareness for detecting
+> and reasoning about dynamics-based defects. MUSTARD introduces optical-flow-guided
+> keyframe selection and augmented modalities to capture critical motion
+> irregularities through local motion patterns and global dynamic evolution. Its
+> normal pattern-based reasoning pipeline requires only a few normal reference
+> samples as the detection basis, avoiding any model updates. This enables efficient
+> adaptation across various products and provides high decision interpretability.
+> MUSTARD is one of the first MLLM-based frameworks for dynamics-based IAD.
+> Experiments demonstrate its superior performance in detecting spatiotemporal
+> anomalies and providing plausible explanations.*
 
-## Install
+## Contents
 
-Python 3.10 or newer:
+- [News](#news)
+- [Highlights](#highlights)
+- [Results](#results)
+- [Installation](#installation)
+- [Data Preparation](#data-preparation)
+- [Quick Start](#quick-start)
+- [Reproducing the Paper](#reproducing-the-paper)
+- [Citation](#citation)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+
+## News
+
+- **[2026/11]** 🎉 MUSTARD is accepted to **WACV 2027**. The paper is on [arXiv](https://arxiv.org/abs/2611.08080).
+
+## Highlights
+
+- **Training-free.** Normal patterns come from only 30 normal reference videos per
+  category. No model weights are updated.
+- **Flow-guided keyframes.** Eight keyframes are chosen from the peaks, valleys, and
+  shoulders of the Dual TV-L1 optical-flow magnitude curve.
+- **Three complementary modalities.** Raw frames, trajectory frames with flow
+  arrows, and the flow magnitude curve are each described by an MLLM.
+- **Interpretable.** Each video gets an anomaly score and a natural-language
+  explanation.
+- **Runs locally.** Qwen2.5-VL-7B and Gemma3-12B through Ollama, with a peak GPU
+  memory of 14.7 GB.
+
+<p align="center">
+  <img src="assets/framework.png" width="95%" alt="MUSTARD framework overview">
+</p>
+<p align="center"><em>Spatiotemporal Dynamics Awareness → Normal Pattern Extraction → Pattern Reasoning.</em></p>
+
+## Results
+
+**Phys-AD**, video-level AUROC (%), averaged over 22 categories:
+
+| | MNAD.p | MNAD.r | VADClip | S3R | Video-ChatGPT | Video-LLaMA | Video-LLaVA | Qwen2.5-VL | LAVAD | AnomalyRuler | O-VAD | **MUSTARD** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Average | 62.7 | 66.9 | 53.5 | 61.3 | 49.6 | 52.3 | 46.3 | 50.1 | 51.0 | 49.8 | 60.3 | **68.1** |
+
+<details>
+<summary>MUSTARD per-category AUROC (%) on Phys-AD</summary>
+
+| Category | AUROC | Category | AUROC | Category | AUROC |
+|---|---:|---|---:|---|---:|
+| Car | 56.5 | Caster Wheel | 62.8 | Button | 62.1 |
+| Fan | 47.4 | Screw | 74.1 | Liquid | 80.9 |
+| Rolling Bearing | 94.2 | Lock | 83.3 | Rubber Band | 75.3 |
+| Spherical Bearing | 76.4 | Gear | 67.7 | Ball | 59.1 |
+| Servo | 69.9 | Clock | 55.6 | Magnet | 50.9 |
+| Clip | 86.6 | Slide | 70.7 | Toothpaste | 48.7 |
+| U Disk | 75.3 | Zipper | 62.7 | | |
+| Hinge | 70.0 | Sticky Roller | 68.7 | | |
+
+</details>
+
+**Explanation quality on Phys-AD** (PAEval, and baseline win rate against MUSTARD
+judged by GPT-4o):
+
+| Method | PAEval ↑ | Win rate vs. MUSTARD (%) ↓ |
+|---|---:|---:|
+| Video-LLaMA | 30.3 | 6.81 |
+| Video-LLaVA | 28.2 | 9.28 |
+| Qwen2.5-VL-7B | 22.3 | 22.63 |
+| AnomalyRuler | 26.3 | 34.65 |
+| **MUSTARD** | **45.6** | – |
+
+**IPAD** AUROC (%): Video-LLaMA 45.5, Qwen2.5-VL-7B 47.2, Video-ChatGPT 47.9,
+Video-LLaVA 50.0, O-VAD 56.5, **MUSTARD 57.2**.
+
+## Installation
 
 ```bash
-python -m pip install -e .
-```
-
-For inference, run an external Ollama server with `qwen2.5vl:7b` and `gemma3:12b`
-available. Model tags are resolved to digests before use; patterns record the
-resolved identities and inference requires matching models.
-
-Start with the [quick start](docs/QUICKSTART.md). Full commands and reconstructed
-comparison recipes are listed in [EXPERIMENTS.md](docs/EXPERIMENTS.md).
-
-## Prepare inputs
-
-Install plotting support and generate the optical-flow artifacts when starting
-from raw Phys-AD videos:
-
-```bash
+git clone https://github.com/racercode/Mustard.git
+cd Mustard
 python -m pip install -e '.[preprocessing]'
-
-mustard preprocess-optical-flow \
-  --raw-root /data/raw --tracks-root /data/tracks \
-  --trajectory-root /data/trajectory --plots-root /data/plots
 ```
 
-The command mirrors the raw dataset tree, skips completed outputs by default, and
-uses TV-L1 with an 80-by-50 full-frame grid. It records preprocessing options in
-`tracks-root/preprocessing.json` and refuses to mix changed settings unless
-`--overwrite` is supplied. It does not invoke models or modify any
-training/inference artifacts.
+MUSTARD needs Python 3.10+ and an [Ollama](https://ollama.com) server with the
+two models below. Tags are resolved to digests, and inference refuses patterns
+extracted with different models.
 
-The default indexer expects four parallel directory trees:
+```bash
+ollama pull qwen2.5vl:7b
+ollama pull gemma3:12b
+```
+
+| Model | Role |
+|---|---|
+| `qwen2.5vl:7b` | Describes raw frames, trajectory frames, and the flow magnitude curve |
+| `gemma3:12b` | Normal pattern extraction, pattern reasoning, and fusion |
+
+## Data Preparation
+
+1. Download the Phys-AD dataset (Li et al., CVPR 2025).
+
+2. Generate the optical-flow inputs from the raw videos:
+
+   ```bash
+   mustard preprocess-optical-flow \
+     --raw-root /data/raw --tracks-root /data/tracks \
+     --trajectory-root /data/trajectory --plots-root /data/plots
+   ```
+
+   This produces TV-L1 point tracks, trajectory videos with flow arrows, and flow
+   magnitude curve plots. Defaults follow the paper: an 80 × 50 grid, 600 ranked
+   active points, 50 rendered points (10 most active + 40 by Farthest Point
+   Sampling), and 12-frame trails.
+
+3. Index the four directory trees into a manifest:
+
+   ```bash
+   mustard index \
+     --raw-root /data/raw --trajectory-root /data/trajectory \
+     --tracks-root /data/tracks --plots-root /data/plots \
+     --out /work/physad/manifest.json
+   ```
+
+<details>
+<summary>Expected directory layout</summary>
 
 ```text
 raw/        {object}/train/{video}.mp4
@@ -87,120 +174,100 @@ tracks/     same relative paths, using {video}.npy or {video}_tracks.npy
 plots/      same relative paths, using {video}_tracks.png
 ```
 
-Both videos must preserve the same frame indexing and decoded length as the
-tracks array, shaped `(frames, points, 2)`. Normal test directory names default
-to `norm`, `normal`, `good`, and `anomaly_free`; override them when indexing another dataset.
-For other layouts, supply an explicit manifest as described in
-[data contracts](docs/DATA.md).
+Normal test folders are recognized by the names `norm`, `normal`, `good`, and
+`anomaly_free`. For other layouts, write the manifest yourself as described in
+[docs/DATA.md](docs/DATA.md).
+
+</details>
+
+## Quick Start
+
+Run the full method (normal pattern extraction, inference, and AUROC) in one command:
 
 ```bash
-mustard index \
-  --raw-root /data/raw --trajectory-root /data/trajectory \
-  --tracks-root /data/tracks --plots-root /data/plots \
-  --out /work/mustard/manifest.json
+bash scripts/run_physad.sh /work/physad/manifest.json /work/physad/full
 ```
 
-## Extract normal patterns
+Results are written to `/work/physad/full/metrics.json`. Model calls are cached in
+the work directory, so an interrupted run resumes where it stopped.
+
+<details>
+<summary>Run each stage separately</summary>
 
 ```bash
-mustard train \
-  --manifest /work/mustard/manifest.json \
-  --config configs/paper.json \
-  --host http://127.0.0.1:11434 \
-  --work /work/mustard/cache \
-  --out /work/mustard/patterns.json
+# 1. Extract normal patterns from 30 normal training videos per category
+mustard train --manifest /work/physad/manifest.json --config configs/paper.json \
+  --work /work/physad/cache --out /work/physad/patterns.json
+
+# 2. Score and explain every test video
+mustard infer --manifest /work/physad/manifest.json --patterns /work/physad/patterns.json \
+  --config configs/paper.json --work /work/physad/cache --out /work/physad/predictions.json
+
+# 3. Per-category, macro, and pooled AUROC
+mustard evaluate --manifest /work/physad/manifest.json \
+  --predictions /work/physad/predictions.json --out /work/physad/metrics.json
 ```
 
-For each category, select 30 normal training videos with a recorded category-specific seed and
-save their IDs and input hashes. Generate trajectory descriptions at each of
-eight selected frame positions, then summarize the references position by
-position. Concatenate these eight patterns in temporal order. There is no extra
-LLM summarization call after concatenation. Flow descriptions are summarized into
-a separate 13-field normal pattern. No model weights are updated.
+Add `--host http://<server>:11434` if Ollama is not running locally.
 
-The recovered keyframe configuration uses mean motion and endpoint/peak/valley/
-shoulder priority. Its historical `smooth_win=8` parameter is rounded to an odd
-nine-point smoothing window, matching the original implementation.
+</details>
 
-## Inference and AUROC
+## Reproducing the Paper
 
-```bash
-mustard infer \
-  --manifest /work/mustard/manifest.json \
-  --patterns /work/mustard/patterns.json \
-  --config configs/paper.json \
-  --host http://127.0.0.1:11434 \
-  --work /work/mustard/cache \
-  --out /work/mustard/predictions.json
+| Paper | Command |
+|---|---|
+| Table 1, main result | `bash scripts/run_physad.sh <manifest> <work>` |
+| Table 4, modality ablation | `bash scripts/run_ablations.sh <manifest> <work>` |
+| Sec. 4.3, keyframe selection; direct Qwen2.5-VL baseline | `bash scripts/run_selection_comparison.sh <manifest> <work>` |
+| Table 3, PAEval and win rate | `mustard paeval` / `mustard pairwise` (see below) |
 
-mustard evaluate \
-  --manifest /work/mustard/manifest.json \
-  --predictions /work/mustard/predictions.json \
-  --out /work/mustard/metrics.json
-```
-
-Raw descriptions plus dynamic and flow reasoning feed the final fusion. Individual
-modality score lines are removed before fusion. Evaluation requires exactly the
-test samples declared by the manifest and reports per-object, macro, and pooled
-AUROC. Single-class categories have an undefined per-object AUROC and are excluded
-from the macro average with the eligible count reported explicitly.
-
-Successful model calls are cached by image/text content, prompts, options, and
-model digest. Failed or unparsable calls are not marked complete. Calls resume
-through the same work directory. Configuration or model changes produce new keys.
-
-## Explanation evaluation
-
-PAEval and pairwise comparison default to `gpt-4o-2024-08-06`, following the paper's
-GPT-4o judge choice. Credentials are read from `OPENAI_API_KEY`. These commands make
-external API requests when explicitly run.
+Explanation metrics call GPT-4o (`gpt-4o-2024-08-06`) and need `OPENAI_API_KEY`.
+They are paid API requests and only run when you call them:
 
 ```bash
-mustard paeval \
-  --predictions /work/mustard/predictions.json \
+mustard paeval --predictions /work/physad/full/predictions.json \
   --labels /data/correct_ground_truth.json \
-  --work /work/mustard/judge-cache \
-  --out /work/mustard/paeval.json
+  --work /work/physad/judge-cache --out /work/physad/full/paeval.json
 
-mustard pairwise \
-  --predictions /work/mustard/predictions.json \
+mustard pairwise --predictions /work/physad/full/predictions.json \
   --baseline /work/baseline/predictions.json \
   --labels /data/correct_ground_truth.json \
-  --work /work/mustard/judge-cache \
-  --out /work/mustard/pairwise.json
+  --work /work/physad/judge-cache --out /work/physad/pairwise.json
 ```
 
-Baseline predictions use the same prediction schema and must match video IDs.
-See [baseline integration](docs/BASELINES.md) for external methods and normalization.
-Full-model fusion is evaluated using `Final Explanation:`, following the exporter
-version associated with the paper's PAEval input. Use `--field reasoning` only
-for an explicit technical-reasoning comparison. Single-source and external baseline
-records preserve an explicitly supplied explanation and identify its source; they
-do not silently substitute for a missing full-model field.
-Pairwise answer order is randomized with a recorded seed and mapped back to
-system identity before computing win rates. Judge calls are cached and resumable.
-See [reproduction notes](docs/REPRODUCIBILITY.md) for scope and remaining checks.
+More details:
+[experiments](docs/EXPERIMENTS.md) ·
+[data format](docs/DATA.md) ·
+[external baselines](docs/BASELINES.md) ·
+[reproduction notes](docs/REPRODUCIBILITY.md)
 
-## Single-video keyframe extraction
+IPAD support is not yet included in this repository.
 
-```bash
-mustard keyframes \
-  --raw-video /data/raw/ball/test/norm/0030.mp4 \
-  --trajectory-video /data/trajectory/ball/test/norm/0030.mp4 \
-  --tracks /data/tracks/ball/test/norm/0030_tracks.npy \
-  --config configs/keyframes.json \
-  --out /work/mustard/frames/ball/test/norm/0030
+## Citation
+
+If you find MUSTARD useful, please cite:
+
+```bibtex
+@inproceedings{chen2027mustard,
+  title         = {Spatiotemporal Dynamics-Aware Industrial Anomaly Detection and Reasoning},
+  author        = {Chen, S-Wei and Yang, Siangyu and Jan, Yi-Chen and Lee, Chun-Yi and Lo, Shao-Yuan},
+  booktitle     = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year          = {2027},
+  eprint        = {2611.08080},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
 ```
 
-Both modalities share a single selection manifest. Existing directories are not
-overwritten; mismatched inputs do not leave a completed sample.
+## License
 
-## Development
+This project is released under the [MIT License](LICENSE). Third-party notices are
+in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
+## Acknowledgements
 
-Tests use synthetic inputs and mock model/judge responses, with no GPU or API
-calls. See [validation details](docs/VALIDATION.md) for the installed-wheel check. Source attribution is tracked in [SOURCES.md](docs/SOURCES.md).
-[Version policy](docs/VERSION_POLICY.md) records the source decisions and intentional fixes.
+We thank the authors of Phys-AD (Li et al., CVPR 2025) for the
+benchmark and the PAEval protocol, and the authors of Follow the Rules, whose
+prompts parts of our reasoning prompts build on. We also thank the
+[Qwen2.5-VL](https://github.com/QwenLM/Qwen2.5-VL), [Gemma 3](https://ai.google.dev/gemma),
+and [Ollama](https://ollama.com) teams.

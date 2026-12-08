@@ -23,9 +23,8 @@ Paths may be absolute or relative to the manifest. A sample is uniquely identifi
 by object, split, anomaly, and video. Labels are used only to validate normal
 training data and compute evaluation; they are not included in model prompts.
 
-IPAD integration is deferred for this release. A later adapter can map its inputs
-into this explicit manifest after its official split and anomaly semantics have
-been verified. No IPAD reproduction is claimed.
+IPAD is not yet supported. Other datasets can be used by writing a manifest in
+this format.
 
 ## Predictions
 
@@ -40,7 +39,7 @@ full-model Final Explanation is an error, not an instruction to use another fiel
 
 ## Judge labels
 
-The recovered PAEval format maps each object to `description_label` and
+The PAEval label file maps each object to `description_label` and
 `explanation_label`. Each maps anomaly subtypes to a list of reference texts.
 These are external annotations, not source code, and are not included here.
 

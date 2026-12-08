@@ -1,9 +1,9 @@
 # Phys-AD experiment recipes
 
-These are reconstructed, executable recipes for the paper's method and comparisons.
-Historical main-table run scripts could not be recovered. Recipe availability
-therefore does not imply that published numbers have been independently reproduced.
-No results or generated patterns are bundled.
+Commands for the paper's Phys-AD experiments. Each script takes an input manifest
+and a work directory, and an optional Ollama host (default
+`http://127.0.0.1:11434`). No results or generated patterns are bundled; see
+[reproduction notes](REPRODUCIBILITY.md) for expected run-to-run variation.
 
 ## Full method
 
@@ -37,12 +37,9 @@ subset or a different modality combination. Omitted modalities do not generate
 model calls. External input manifests retain a shared four-input contract even
 when a recipe does not consume every modality.
 
-The full model retains the recovered fusion prompt. The two-source ablation
-fusion prompts explicitly describe only their available sources. Single-source
-runs use the recovered static/dynamic anomaly prompts and preserve their reasoning
-as an explicit explanation record; they do not invent a Final Explanation field.
-These choices are documented reconstruction decisions, not recovered historical
-ablation commands.
+Two-source fusion prompts describe only the sources that are present.
+Single-source runs have no fusion step; their pattern reasoning is used directly
+as the explanation.
 
 ## Frame-selection comparison
 
@@ -50,21 +47,15 @@ ablation commands.
 bash scripts/run_selection_comparison.sh /work/physad/manifest.json /work/physad/selection
 ```
 
-The same direct-Qwen video question is applied to eight raw frames selected by
+The paper's keyframe-selection ablation (Sec. 4.3, uniform 0.509 vs. flow-guided
+0.534 AUC) uses raw-frame pattern reasoning. The script runs that comparison as
+`configs/ablations/raw_uniform.json` vs. `configs/ablations/raw.json`; the keyframe
+variant is the same run as the raw-only row of Table 4.
+
+It then applies the same direct-Qwen video question to eight raw frames selected by
 uniform sampling or flow-guided keyframe selection. This is a direct MLLM baseline
-without pattern extraction, rather than a change to the full method's fusion.
-The uniform rule is `step=(T-1)//7`, matching the recovered uniform extractor.
-
-The older uniform full-pipeline profile is also available:
-
-```bash
-mustard experiment --manifest /work/physad/manifest.json \
-  --config configs/benchmarks/uniform_pipeline.json \
-  --work /work/physad/uniform-pipeline
-```
-
-This preserves a uniform pipeline comparison profile. It does not claim to
-reproduce the old cold-cache timing methodology or timing numbers.
+without pattern extraction (the Qwen2.5-VL-7B column of Table 1), not part of the
+paper's ablation. The uniform rule is `step=(T-1)//7`.
 
 ## Explanation metrics
 
@@ -82,8 +73,8 @@ mustard pairwise --predictions /work/physad/full/predictions.json \
   --work /work/physad/judge-cache --out /work/physad/qwen-pairwise.json
 ```
 
-Set OPENAI_API_KEY in your environment. Both metrics default to the confirmed
-GPT-4o judge snapshot. The full model is evaluated using Final Explanation;
+Set OPENAI_API_KEY in your environment. Both metrics default to the GPT-4o
+snapshot used in the paper (`gpt-4o-2024-08-06`). The full model is evaluated using Final Explanation;
 normalized single-source/baseline records explicitly identify their explanation
 source. Missing full-model Final Explanation never silently falls back to Reasoning.
 

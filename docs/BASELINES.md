@@ -2,8 +2,7 @@
 
 The direct-Qwen baseline is implemented here. Other methods remain external
 implementations with their own checkpoints, data representations and environments.
-This repository provides ID-preserving evaluation/import interfaces rather than
-vendoring incompatible or broken historical checkouts.
+Run them with their official code, then import their outputs here for evaluation.
 
 | Paper baseline | External execution requirements |
 |---|---|
@@ -16,11 +15,8 @@ vendoring incompatible or broken historical checkouts.
 | LAVAD | Caption, index, summary and scoring workflow with an explicit experiment path |
 | AnomalyRuler / O-VAD | Their original inference pipeline and checkpoint/model setup |
 
-The local Phys-AD benchmark forks contain debug defaults, cross-checkout imports,
-normal-label alias mismatches and incomplete runner/evaluator pairs. Running those
-files unchanged is not an established reproduction recipe. In particular, keep
-video IDs when converting results, match the chosen checkpoints and normal-label
-convention, and retain each method's own sampling protocol. See [version policy](VERSION_POLICY.md).
+When converting their outputs, keep video IDs, use the same normal/anomalous label
+convention as the manifest, and keep each method's own frame-sampling protocol.
 
 ## Import explanation records
 
@@ -38,9 +34,7 @@ mustard import-baseline \
 ```
 
 The importer validates test coverage, duplicates and supplied labels against the
-manifest. An old explanation list grouped by category and anomaly is not enough
-to recover video identities. Do not infer its IDs from list position unless the
-corresponding original ordering manifest is available.
+manifest. Records must carry real video IDs; do not infer them from list position.
 
 Use the resulting predictions with `mustard pairwise`. If all records have scores,
 use `mustard evaluate` against the same manifest. Scores and prose are external

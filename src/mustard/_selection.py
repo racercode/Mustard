@@ -1,13 +1,10 @@
-"""Selection algorithm extracted from cswagger/OpticalFlow.
-
-See docs/SOURCES.md. The SciPy algorithm is retained; the silent fallback is removed.
-"""
+"""Flow-guided keyframe selection (peaks, valleys, shoulders) on the motion curve."""
 from __future__ import annotations
 from typing import List, Tuple, Optional, Dict
 import numpy as np
 
 def _find_peaks_with_prominence(y: np.ndarray, distance: int = 1, prominence: float = 0.0):
-    # Require the original SciPy path; never silently change the selection algorithm.
+    # SciPy is required so the peak finder never silently changes.
     from scipy.signal import find_peaks, peak_prominences
     peaks, props = find_peaks(y, distance=max(1, distance), prominence=prominence)
     prom = props.get("prominences")

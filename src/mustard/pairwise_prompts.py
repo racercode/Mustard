@@ -1,4 +1,4 @@
-"""Recovered pairwise judge prompts; judge model is configured separately."""
+"""Pairwise judge prompts; the judge model is configured separately."""
 
 system_prompt_template = '''
 Please act as an impartial judge. You will be given a description of a industrial product, which may contain an anomaly, along with two anomaly detection responses from different systems.

@@ -65,7 +65,7 @@ def similarity_score(text):
 
 
 def aggregate_paeval(rows):
-    """Average videos within each object/task, then average objects as upstream."""
+    """Average videos within each object/task, then average objects, as in Phys-AD PAEval."""
     groups = defaultdict(list)
     keys = set()
     for row in rows:

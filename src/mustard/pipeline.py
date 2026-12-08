@@ -256,7 +256,7 @@ class Pipeline:
                 if flow:
                     sections.append(('Motion magnitude reasoning (optical flow plot)', strip_scores(flow)))
                 if modalities == ['raw', 'trajectory', 'flow']:
-                    # Preserve the recovered full-model prompt exactly.
+                    # Full-model fusion prompt used in the paper.
                     user = prompts.build_user_prompt(mod_sections=sections, modality_list=['dynamic', 'oflow'], description_text=raw)
                 else:
                     # Ablations explicitly identify the available inputs; omitted

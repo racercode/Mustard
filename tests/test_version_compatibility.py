@@ -1,4 +1,4 @@
-"""Regression checks for assumptions exposed by the Send-Physics-AD audit."""
+"""Regression checks for dataset aliases, judge verdicts and fusion output fields."""
 import tempfile
 import unittest
 from pathlib import Path

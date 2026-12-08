@@ -5,9 +5,7 @@
   "seed": 2024,
   "mode": "mustard",
   "modalities": [
-    "raw",
-    "trajectory",
-    "flow"
+    "raw"
   ],
   "options": {
     "caption": {

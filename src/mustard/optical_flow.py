@@ -163,7 +163,7 @@ class VisibilityGate:
         return self.visible
 
 
-def write_motion_plot(tracks, output, aggregation='median', smooth_window=7):
+def write_motion_plot(tracks, output, aggregation='mean', smooth_window=7):
     try:
         import matplotlib
         matplotlib.use('Agg')
@@ -218,7 +218,7 @@ def _farthest(points, count, seeds, width, height):
     return np.asarray(selected, dtype=np.int64)
 
 
-def select_overlay_points(tracks, width, height, count=50, pool_size=500, force_count=10):
+def select_overlay_points(tracks, width, height, count=50, pool_size=600, force_count=10):
     if count < 1 or pool_size < 1 or force_count < 0:
         raise ValueError('overlay point counts must be positive')
     speeds = np.linalg.norm(np.diff(tracks, axis=0), axis=2).mean(axis=0)
@@ -229,8 +229,8 @@ def select_overlay_points(tracks, width, height, count=50, pool_size=500, force_
     return np.concatenate((forced, candidates[relative])).astype(np.int64)
 
 
-def render_trajectory(video, tracks, output, reference_fraction, point_count=50, pool_size=500,
-                      force_count=10, trail_length=10, arrow_max_fraction=0.08,
+def render_trajectory(video, tracks, output, reference_fraction, point_count=50, pool_size=600,
+                      force_count=10, trail_length=12, arrow_max_fraction=0.08,
                       min_visible_step_fraction=0.0005, visibility_hysteresis=0.25,
                       visibility_warmup=2, visibility_cooldown=2, visibility_ema=0.25):
     output = Path(output)
@@ -339,8 +339,8 @@ def _load_tracks(path):
 
 
 def preprocess_dataset(raw_root, tracks_root, trajectory_root, plots_root, *, columns=80, rows=50,
-                       max_dim=640, aggregation='median', smooth_window=7, point_count=50,
-                       pool_size=500, force_count=10, trail_length=10, arrow_max_fraction=0.08,
+                       max_dim=640, aggregation='mean', smooth_window=7, point_count=50,
+                       pool_size=600, force_count=10, trail_length=12, arrow_max_fraction=0.08,
                        reference_percentile=95, min_visible_step_fraction=0.0005,
                        visibility_hysteresis=0.25, visibility_warmup=2,
                        visibility_cooldown=2, visibility_ema=0.25, overwrite=False):

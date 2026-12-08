@@ -2,7 +2,7 @@
 
 ## Follow the Rules
 
-Parts of the research code derive from Follow the Rules.
+Parts of the reasoning prompts derive from Follow the Rules.
 
 MIT License
 

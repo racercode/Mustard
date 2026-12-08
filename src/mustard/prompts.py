@@ -1,4 +1,4 @@
-"""Prompts extracted from the accepted inference code; no model or file I/O."""
+"""MUSTARD prompt templates (no model or file I/O)."""
 from __future__ import annotations
 
 
@@ -7,48 +7,6 @@ def _get_dynamic_prompt(frame_number: int) -> tuple[str, str]:
     system_instruction = f'''
         You are a pattern recognition expert. You will analyze multiple frame descriptions at the same time position to find their common pattern.
     '''
-    
-    # task_instruction = f'''
-    #     INPUT:
-    #     You will receive multiple descriptions of Frame {frame_number} from different video sets.
-    #     All these frames show the SAME physical action but from different instances.
-
-    #     CRITICAL RULES:
-    #     1. Only observe and summarize/record what is present. Do NOT predict or infer. Only use what is explicitly described.
-    #     2. Use the original wording from the descriptions as much as possible. Do not paraphrase or invent new phrases.
-        
-    #     HANDLING SETTINGS VARIATIONS:
-    #     - Variations across different videos (e.g., different object colors, sizes, backgrounds, text on objects) are normal settings differences.
-    #     - If text/labels on objects are consistent across all instances, treat them as settings variation (not important to pattern).
-    #     - However, if text/labels CHANGE across frames within the SAME video, this IS part of the pattern and must be captured.
-    #     - Include all setting variants using actual words from descriptions (e.g., "red ball / blue ball / green ball").
-        
-    #     ARROWS - HIGHEST PRIORITY (describe in complete detail):
-    #     - Arrows are always ORANGE color.
-    #     - For EACH arrow, you must describe ALL of these:
-    #       * Which PART of the object the arrow is associated with (e.g. "arrow on the top part of the bottle", "arrow near the base of the box")
-    #       * Direction arrow points (up/down/left/right/diagonal, etc.)
-    #       * Relative position to the object (above/below/beside/on/near the object part)
-    #       * Size if mentioned (large/small - larger arrows indicate stronger/faster movement)
-    #     - If there are multiple arrows on DIFFERENT PARTS of the object, describe EACH one separately with its associated part.
-    #     - Example: "Orange arrow on the top part of the bottle pointing downward, orange arrow on the bottom near the base pointing left"
-        
-    #     ACTIONS - describe all motions and state changes:
-    #     - Capture all actions mentioned (pushing, pulling, rotating, tilting, opening, closing, etc.)
-    #     - Include object states (moving/still, open/closed, compressed/extended, etc.)
-    #     - Use the exact action words from the descriptions.
-        
-    #     YOUR TASK:
-    #     Write a comprehensive pattern that includes:
-    #     - All objects with their setting variations
-    #     - All actions and motions (using original words)
-    #     - Complete arrow details for each arrow, including which part of the object it's on
-    #     - Spatial relationships between objects
-        
-    #     Output exactly one line in this format:
-    #     <Frame {frame_number}>: [comprehensive pattern using original text, including all objects, actions, complete arrow details with object parts, and setting variations]
-    # '''
-    
 
     task_instruction = f'''
         INPUT:
@@ -358,11 +316,9 @@ def build_user_prompt(
     return final_prompt
 
 def static_caption_prompt(obj):
-    # video2text.py, not use_arrow_video branch
     return f'Describe this image in detail, focusing on main objects, actions, and the surroundings of the main objects. The image may contains anomaly, so you should only describe the image from what you see, do not make assumptions of physics. The main object is {obj}.'
 
 def dynamic_caption_prompt(obj):
-    # video2text.py, use_arrow_video branch
     return f'''
                         The main object is {obj}. Analyze the image and describe any orange arrows or indicators. For each arrow, include:
                         - Location: Where on the object the arrow appears (e.g., central pin, mounting holes, edges, left/right plates).
@@ -519,7 +475,6 @@ def _get_static_anomaly_prompt() -> tuple[str, str]:
 
 
 def qwen_question(n):
-    # identical to qwen_baseline.py except the frame count
     return f'''You are an expert in anomaly detection. Given the {n} frames of the video, look at the videos and determine whether the industrial object's appearance, motion, interaction with surroundings is normal or abnormal.
 ANOMALY SCORING GUIDE: strictly only output in this format:
 anomaly score: <a score between 0 (highly normal) and 1(highly anomaly)>
